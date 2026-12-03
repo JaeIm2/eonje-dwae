@@ -1,6 +1,6 @@
 (function () {
   const CFG = window.APP_CONFIG || {};
-  const DOW = ["월", "화", "수", "목", "금", "토", "일"];
+  const DOW = ["일", "월", "화", "수", "목", "금", "토"];
   const MAX_DAYS = 62;
   const $ = (id) => document.getElementById(id);
   const show = (el, on) => el.classList.toggle("hidden", !on);
@@ -10,7 +10,7 @@
   const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const parse = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
   const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
-  const dowIdx = (d) => (d.getDay() + 6) % 7; // 월=0
+  const dowIdx = (d) => d.getDay(); // 일=0
   const fmt = (d) => `${d.getMonth() + 1}월 ${d.getDate()}일 (${DOW[dowIdx(d)]})`;
   const md = (d) => `${d.getMonth() + 1}/${d.getDate()}`;
   const parseMembers = (v) => v.split(/[,\n]/).map((x) => x.trim()).filter(Boolean);
@@ -192,7 +192,7 @@
       }
     }
     chip("주말만", "", () => {
-      ISO.forEach((d, i) => { if (dowIdx(dates[i]) >= 5 && !isPast(d)) selected.add(d); });
+      ISO.forEach((d, i) => { if ((dowIdx(dates[i]) === 0 || dowIdx(dates[i]) === 6) && !isPast(d)) selected.add(d); });
       changed();
     });
     chip("모두 해제", "danger", () => { selected.clear(); changed(); });
@@ -202,7 +202,7 @@
       c.innerHTML = "";
       DOW.forEach((n, i) => {
         const el = document.createElement("div");
-        el.className = "dow" + (i === 6 ? " sun" : "");
+        el.className = "dow" + (i === 0 ? " sun" : "");
         el.textContent = n;
         c.appendChild(el);
       });
@@ -213,7 +213,7 @@
       }
       return dates.map((d, i) => {
         const el = document.createElement("div");
-        el.className = "day" + (dowIdx(d) === 6 ? " sun" : "") + (ISO[i] === TODAY_ISO ? " today" : "") + (isPast(ISO[i]) ? " past" : "");
+        el.className = "day" + (dowIdx(d) === 0 ? " sun" : "") + (ISO[i] === TODAY_ISO ? " today" : "") + (isPast(ISO[i]) ? " past" : "");
         el.dataset.iso = ISO[i];
         el.innerHTML = `<div class="d">${d.getDate()}</div><div class="m">${d.getMonth() + 1}월</div>`;
         c.appendChild(el);
@@ -375,7 +375,7 @@
           ds.className = "dates";
           groups.get(c).forEach((i) => {
             const b = document.createElement("button");
-            b.className = "chip" + (dowIdx(dates[i]) === 6 ? " sun" : "") + (ISO[i] === detailIso ? " sel" : "");
+            b.className = "chip" + (dowIdx(dates[i]) === 0 ? " sun" : "") + (ISO[i] === detailIso ? " sel" : "");
             b.textContent = `${md(dates[i])}(${DOW[dowIdx(dates[i])]})`;
             b.addEventListener("click", () => {
               detailIso = detailIso === ISO[i] ? null : ISO[i];
